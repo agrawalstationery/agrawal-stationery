@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light only">
   <title>Agrawal — Client, Vendor & Invoice Management</title>
   
@@ -46,14 +46,6 @@
           <button type="button" class="lang-seg-btn active" data-lang="en" id="btn-lang-en">EN</button>
           <button type="button" class="lang-seg-btn" data-lang="hi" id="btn-lang-hi">कृती देव</button>
         </div>
-
-        <!-- Kruti Dev Keyboard Guide Button -->
-        <button id="btn-kd-guide" class="icon-button" aria-label="Kruti Dev Keyboard Guide" title="कृती देव कीबोर्ड गाइड (Kruti Dev Guide)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="4" width="20" height="16" rx="2"/>
-            <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/>
-          </svg>
-        </button>
 
         <!-- Global Settings Trigger Button -->
         <button id="open-settings-btn" class="icon-button" aria-label="Open Global Settings" title="Global Settings">
@@ -426,7 +418,7 @@
 
         <!-- Clients Directory Table -->
         <div class="table-wrapper">
-          <table class="data-table" id="clients-table">
+          <table class="data-table responsive-card-table" id="clients-table">
             <thead>
               <tr>
                 <th width="12%">Keyword</th>
@@ -519,7 +511,7 @@
 
         <!-- Invoices Table -->
         <div class="table-wrapper">
-          <table class="data-table" id="client-invoices-table">
+          <table class="data-table responsive-card-table" id="client-invoices-table">
             <thead>
               <tr>
                 <th width="12%">Invoice No</th>
@@ -572,7 +564,7 @@
 
         <!-- Vendor Directory Table -->
         <div class="table-wrapper">
-          <table class="data-table" id="vendors-table">
+          <table class="data-table responsive-card-table" id="vendors-table">
             <thead>
               <tr>
                 <th width="12%">Keyword</th>
@@ -665,7 +657,7 @@
 
         <!-- Vendor Invoices Table -->
         <div class="table-wrapper">
-          <table class="data-table" id="vendor-invoices-table">
+          <table class="data-table responsive-card-table" id="vendor-invoices-table">
             <thead>
               <tr>
                 <th width="12%">Invoice No</th>
@@ -693,24 +685,25 @@
         
         <!-- Ledger Header -->
         <div class="ledger-header-nav no-print">
-          <div class="ledger-header-left">
+          <div class="ledger-header-top">
             <button class="btn btn-ghost btn-sm" onclick="closeLedgerView()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
               Back to Directory
             </button>
-            <div class="ledger-title-group">
-              <span class="category-pill" id="ledger-entity-type-badge">Client Ledger</span>
-              <h1 class="page-title" id="ledger-title-name">Party Name</h1>
+
+            <div class="ledger-header-actions">
+              <button class="btn btn-primary" onclick="openPaymentModal()">+ Record Payment</button>
+              <button class="btn btn-secondary" onclick="window.print()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Print Statement
+              </button>
+              <button class="btn btn-ghost" id="ledger-edit-btn" onclick="editCurrentLedgerParty()">Edit Profile</button>
             </div>
           </div>
-          
-          <div class="ledger-header-actions">
-            <button class="btn btn-primary" onclick="openPaymentModal()">+ Record Payment</button>
-            <button class="btn btn-secondary" onclick="window.print()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-              Print Statement
-            </button>
-            <button class="btn btn-ghost" id="ledger-edit-btn" onclick="editCurrentLedgerParty()">Edit Profile</button>
+
+          <div class="ledger-header-title-row">
+            <h1 class="page-title" id="ledger-title-name">Party Name</h1>
+            <span class="category-pill" id="ledger-entity-type-badge">Client Ledger</span>
           </div>
         </div>
 
@@ -764,25 +757,33 @@
 
         <!-- Statement of Accounts Table -->
         <div class="sub-panel">
-          <div class="sub-panel-header">
-            <h3 class="panel-title">Statement of Accounts</h3>
-            <span class="text-muted text-sm">Chronological transactions and running balance</span>
+          <div class="sub-panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3 class="panel-title">Statement of Accounts</h3>
+              <span class="text-muted text-sm">Chronological transactions and running balance</span>
+            </div>
+            <div class="filter-pills no-print" id="ledger-statement-filters">
+              <button type="button" class="pill-btn active" data-filter="all" onclick="setLedgerStatementFilter('all')">All</button>
+              <button type="button" class="pill-btn" data-filter="invoices" onclick="setLedgerStatementFilter('invoices')">Invoices Only</button>
+              <button type="button" class="pill-btn" data-filter="payments" onclick="setLedgerStatementFilter('payments')">Payments Only</button>
+            </div>
           </div>
           <div class="table-wrapper">
-            <table class="data-table" id="ledger-statement-table">
+            <table class="data-table responsive-card-table" id="ledger-statement-table">
               <thead>
                 <tr>
                   <th width="12%">Date</th>
-                  <th width="18%">Transaction Ref</th>
-                  <th width="12%">Type</th>
-                  <th width="14%" class="text-right">Charged (Debit)</th>
-                  <th width="14%" class="text-right">Received (Credit)</th>
-                  <th width="16%" class="text-right">Running Balance</th>
-                  <th width="14%">Status / Mode</th>
+                  <th width="16%">Transaction Ref</th>
+                  <th width="11%">Type</th>
+                  <th width="13%" class="text-right">Charged (Debit)</th>
+                  <th width="13%" class="text-right">Received (Credit)</th>
+                  <th width="15%" class="text-right">Running Balance</th>
+                  <th width="12%">Status / Mode</th>
+                  <th width="8%" class="text-center no-print">Actions</th>
                 </tr>
               </thead>
               <tbody id="ledger-statement-tbody">
-                <tr><td colspan="7" class="text-center text-muted">No transaction entries found for this ledger.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted">No transaction entries found for this ledger.</td></tr>
               </tbody>
             </table>
           </div>
@@ -899,15 +900,17 @@
               </div>
               <div class="meta-field-row">
                 <span class="meta-field-label">Party :</span>
-                <textarea id="builder-party-name" class="paper-input paper-input-locked" rows="2" placeholder="Search & select party above to fill name and address" readonly tabindex="-1" onclick="focusPartySearch('Party Name & Address')" title="Click top search box to select and autofill party details"></textarea>
+                <textarea id="builder-party-name" class="paper-input paper-input-locked" rows="1" placeholder="Search & select party above to fill name and address" readonly tabindex="-1" onclick="focusPartySearch('Party Name & Address')" title="Click top search box to select and autofill party details"></textarea>
               </div>
-              <div class="meta-field-row">
-                <span class="meta-field-label">Mobile No. :</span>
-                <input type="text" id="builder-party-mobile" class="paper-input paper-input-locked" placeholder="Autofilled from selected party" readonly tabindex="-1" onclick="focusPartySearch('Mobile Number')" title="Click top search box to select and autofill party details">
-              </div>
-              <div class="meta-field-row">
-                <span class="meta-field-label">GST :</span>
-                <input type="text" id="builder-party-gst" class="paper-input paper-input-locked" placeholder="Autofilled from selected party" readonly tabindex="-1" onclick="focusPartySearch('GSTIN Number')" title="Click top search box to select and autofill party details">
+              <div class="meta-field-row meta-field-row--paired">
+                <div class="meta-pair-item meta-pair-mobile">
+                  <span class="meta-field-label">Mobile No. :</span>
+                  <input type="text" id="builder-party-mobile" class="paper-input paper-input-locked" placeholder="Autofilled" readonly tabindex="-1" onclick="focusPartySearch('Mobile Number')" title="Click top search box to select and autofill party details">
+                </div>
+                <div class="meta-pair-item meta-pair-gst">
+                  <span class="meta-field-label meta-field-label--compact">GST :</span>
+                  <input type="text" id="builder-party-gst" class="paper-input paper-input-locked" placeholder="Autofilled" readonly tabindex="-1" onclick="focusPartySearch('GSTIN Number')" title="Click top search box to select and autofill party details">
+                </div>
               </div>
             </div>
 
@@ -916,59 +919,66 @@
 
             <!-- Right Half: Invoice & Order Meta -->
             <div class="meta-side bill-side">
-              <div class="meta-field-row">
-                <span class="meta-field-label">Order No. :</span>
-                <input type="text" id="builder-order-no" class="paper-input" placeholder="Manual Order No">
+              <div class="meta-field-row meta-field-row--paired">
+                <div class="meta-pair-item meta-pair-docno">
+                  <span class="meta-field-label">Order No. :</span>
+                  <input type="text" id="builder-order-no" class="paper-input" placeholder="Manual Order No">
+                </div>
+                <div class="meta-pair-item meta-pair-date">
+                  <span class="meta-field-label meta-field-label--compact">Date :</span>
+                  <input type="date" id="builder-order-date" class="paper-input">
+                </div>
               </div>
-              <div class="meta-field-row">
-                <span class="meta-field-label">Date :</span>
-                <input type="date" id="builder-order-date" class="paper-input">
-              </div>
-              <div class="meta-field-row">
-                <span class="meta-field-label">Invoice No. :</span>
-                <input type="text" id="builder-invoice-no" class="paper-input bold-text" placeholder="e.g. 1042">
-              </div>
-              <div class="meta-field-row">
-                <span class="meta-field-label">Date :</span>
-                <input type="date" id="builder-invoice-date" class="paper-input bold-text">
+              <div class="meta-field-row meta-field-row--paired">
+                <div class="meta-pair-item meta-pair-docno">
+                  <span class="meta-field-label">Invoice No. :</span>
+                  <input type="text" id="builder-invoice-no" class="paper-input bold-text" placeholder="e.g. 1042">
+                </div>
+                <div class="meta-pair-item meta-pair-date">
+                  <span class="meta-field-label meta-field-label--compact">Date :</span>
+                  <input type="date" id="builder-invoice-date" class="paper-input bold-text">
+                </div>
               </div>
             </div>
           </div>
 
           <!-- 3. Items & Services Table -->
-          <table class="items-table" id="builder-items-table">
-            <thead>
-              <tr>
-                <th width="5%" class="col-sr">SR.</th>
-                <th width="24%" class="col-item-name">ITEM NAME</th>
-                <th width="10%" class="col-unit">UNIT</th>
-                <th width="8%" class="col-qty">QTY.</th>
-                <th width="9%" class="col-rate">RATE</th>
-                <th width="10%" class="col-amount">AMOUNT</th>
-                <th width="7%" class="no-print col-gst-rate">GST %</th>
-                <th width="9%" class="col-cgst">CGST<br>AMOUNT</th>
-                <th width="9%" class="col-sgst">SGST<br>AMOUNT</th>
-                <th width="12%" class="col-total">TOTAL/TAXABLE<br>VALUE</th>
-                <th width="5%" class="no-print act-col col-actions"></th>
-              </tr>
-            </thead>
-            <tbody id="builder-items-tbody">
-              <!-- Item rows dynamically generated -->
-            </tbody>
-            <tfoot>
-              <tr class="totals-summary-row">
-                <td colspan="3" class="text-right"><strong>Total</strong></td>
-                <td id="calc-tot-qty" class="text-center font-bold col-qty">0</td>
-                <td class="col-rate"></td>
-                <td id="calc-tot-amount" class="text-right font-bold col-amount">₹0.00</td>
-                <td class="no-print col-gst-rate"></td>
-                <td id="calc-tot-cgst" class="text-right font-bold col-cgst">₹0.00</td>
-                <td id="calc-tot-sgst" class="text-right font-bold col-sgst">₹0.00</td>
-                <td id="calc-tot-grand" class="text-right font-bold col-total">₹0.00</td>
-                <td class="no-print act-col col-actions"></td>
-              </tr>
-            </tfoot>
-          </table>
+          <div class="builder-items-scroll">
+            <table class="items-table" id="builder-items-table">
+              <thead>
+                <tr>
+                  <th width="5%" class="col-sr">SR.</th>
+                  <th width="24%" class="col-item-name">ITEM NAME</th>
+                  <th width="10%" class="col-unit">UNIT</th>
+                  <th width="8%" class="col-qty">QTY.</th>
+                  <th width="9%" class="col-rate">RATE</th>
+                  <th width="10%" class="col-amount">AMOUNT</th>
+                  <th width="7%" class="no-print col-gst-rate">GST %</th>
+                  <th width="9%" class="col-cgst">CGST<br>AMOUNT</th>
+                  <th width="9%" class="col-sgst">SGST<br>AMOUNT</th>
+                  <th width="12%" class="col-total">TOTAL/TAXABLE<br>VALUE</th>
+                  <th width="5%" class="no-print act-col col-actions"></th>
+                </tr>
+              </thead>
+              <tbody id="builder-items-tbody">
+                <!-- Item rows dynamically generated -->
+              </tbody>
+              <tfoot>
+                <tr class="totals-summary-row">
+                  <td colspan="3" class="text-right"><strong>Total</strong></td>
+                  <td id="calc-tot-qty" class="text-center font-bold col-qty">0</td>
+                  <td class="col-rate"></td>
+                  <td id="calc-tot-amount" class="text-right font-bold col-amount">₹0.00</td>
+                  <td class="no-print col-gst-rate"></td>
+                  <td id="calc-tot-cgst" class="text-right font-bold col-cgst">₹0.00</td>
+                  <td id="calc-tot-sgst" class="text-right font-bold col-sgst">₹0.00</td>
+                  <td id="calc-tot-grand" class="text-right font-bold col-total">₹0.00</td>
+                  <td class="no-print act-col col-actions"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="items-scroll-hint no-print" aria-hidden="true">← Swipe table horizontally to edit all columns →</div>
 
           <!-- Add Item Row Button (Hidden on Print) -->
           <div class="add-row-bar no-print">
@@ -1507,185 +1517,6 @@
           </button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- Kruti Dev (Remington) Interactive Keyboard Guide Modal -->
-  <div id="modal-kd-guide" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="kd-guide-title">
-    <div class="modal-container kd-guide-modal-container">
-      <div class="modal-header">
-        <div class="kd-guide-header-text">
-          <h2 class="modal-title" id="kd-guide-title">
-            <span>⌨️</span> कृती देव (Kruti Dev 010) रेमिंगटन कीबोर्ड गाइड
-          </h2>
-          <p class="modal-subtitle">
-            शॉर्टकट: <strong>Ctrl + G</strong> से भाषा (EN ⇄ कृती देव) बदलें • सभी की (Keys) सीधे यूनिकोड टाइप करती हैं
-          </p>
-        </div>
-        <button type="button" class="modal-close-btn kd-modal-close" aria-label="Close Guide">✕</button>
-      </div>
-
-      <div class="modal-body kd-guide-body">
-        <!-- 4 Golden Rules Box -->
-        <div class="kd-rules-banner">
-          <div class="kd-rule-item">
-            <span class="kd-rule-badge">1</span>
-            <div><strong>छोटी 'ि' मात्रा:</strong> व्यंजन से <em>पहले</em> <code>f</code> दबाएँ (उदा. <code>f + d</code> = <strong>कि</strong>, <code>f + D + r</code> = <strong>क्ति</strong>)</div>
-          </div>
-          <div class="kd-rule-item">
-            <span class="kd-rule-badge">2</span>
-            <div><strong>खड़ी पाई (k) नियम:</strong> <code>[</code> = ख् ➔ <code>[ + k</code> = <strong>ख</strong> ➔ <code>[ + k + k</code> = <strong>खा</strong> (ध: <code>/k</code>, थ: <code>Fk</code>, भ: <code>Hk</code>, श: <code>'k</code>)</div>
-          </div>
-          <div class="kd-rule-item">
-            <span class="kd-rule-badge">3</span>
-            <div><strong>पदेन '्र' (z) व रेफ़ 'र्' (Z):</strong> पदेन <code>z</code> (उदा. <code>x+z</code> = <strong>ग्र</strong>), ऊपर उड़ने वाला रेफ़ <code>Shift+Z</code> (उदा. <code>d+k+;+Z</code> = <strong>कार्य</strong>)</div>
-          </div>
-          <div class="kd-rule-item">
-            <span class="kd-rule-badge">4</span>
-            <div><strong>स्वर निर्माण:</strong> <code>v</code> = अ, <code>vk</code> = आ, <code>vks</code> = ओ, <code>vkS</code> = औ, <code>,</code> = ए, <code>,s</code> = ऐ, <code>m</code> = उ, <code>mw</code> = ऊ, <code>b</code> = इ, <code>bZ</code> = ई</div>
-          </div>
-        </div>
-
-        <!-- Real-world ERP Words Cheatsheet -->
-        <h3 class="kd-section-title">व्यापारिक शब्द शॉर्टकट (Agrawal ERP Terms)</h3>
-        <div class="kd-words-grid">
-          <div class="kd-word-card">
-            <span class="kd-word-hi">अग्रवाल</span>
-            <code class="kd-word-keys">vxzoky</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">स्टेशनरी</span>
-            <code class="kd-word-keys">LVs'kujh</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">प्रिंटर्स</span>
-            <code class="kd-word-keys">fizaVlZ</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">श्री</span>
-            <code class="kd-word-keys">Jh</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">खाता बही</span>
-            <code class="kd-word-keys">[kkrk cgh</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">बिल</span>
-            <code class="kd-word-keys">fcy</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">चालान</span>
-            <code class="kd-word-keys">pkyku</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">उधारी</span>
-            <code class="kd-word-keys">m/kkjh</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">जमा</span>
-            <code class="kd-word-keys">tek</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">विदिशा</span>
-            <code class="kd-word-keys">fofn'kk</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">भोपाल</span>
-            <code class="kd-word-keys">Hkksiky</code>
-          </div>
-          <div class="kd-word-card">
-            <span class="kd-word-hi">नमस्ते</span>
-            <code class="kd-word-keys">ueLrs</code>
-          </div>
-        </div>
-
-        <!-- Full Key Reference Table (4 Rows) -->
-        <h3 class="kd-section-title">संपूर्ण कीबोर्ड मैप (All Keys & Shift)</h3>
-        <div class="kd-table-responsive">
-          <table class="kd-map-table">
-            <thead>
-              <tr>
-                <th>पंक्ति (Row)</th>
-                <th>कुंजी (Key)</th>
-                <th>सामान्य (Normal)</th>
-                <th>शिफ्ट (Shift)</th>
-                <th>उदाहरण / टिप्पणी</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td rowspan="4"><strong>होम रो (Home Row)</strong></td>
-                <td><code>A S D F G</code></td>
-                <td><code>a</code> = ं, <code>s</code> = े, <code>d</code> = क, <code>f</code> = ि, <code>g</code> = ह</td>
-                <td><code>A</code> = ।, <code>S</code> = ै, <code>D</code> = क्, <code>F</code> = थ्, <code>G</code> = ळ</td>
-                <td><code>f+d</code> = कि, <code>Fk</code> = थ, <code>gSA</code> = है।</td>
-              </tr>
-              <tr>
-                <td><code>H J K L ; '</code></td>
-                <td><code>h</code> = ी, <code>j</code> = र, <code>k</code> = ा, <code>l</code> = स, <code>;</code> = य, <code>'</code> = श्</td>
-                <td><code>H</code> = भ्, <code>J</code> = श्र, <code>K</code> = ज्ञ, <code>L</code> = स्, <code>:</code> = रू, <code>"</code> = ष्</td>
-                <td><code>Hk</code> = भ, <code>'k</code> = श, <code>Jh</code> = श्री</td>
-              </tr>
-              <tr>
-                <td rowspan="2"><strong>ऊपरी पंक्ति (Top Row)</strong></td>
-                <td><code>Q W E R T Y</code></td>
-                <td><code>q</code> = ु, <code>w</code> = ू, <code>e</code> = म, <code>r</code> = त, <code>t</code> = ज, <code>y</code> = ल</td>
-                <td><code>Q</code> = फ, <code>W</code> = ँ, <code>E</code> = म्, <code>R</code> = त्, <code>T</code> = ज्, <code>Y</code> = ल्</td>
-                <td><code>dqy</code> = कुल, <code>mw</code> = ऊ, <code>W</code> = चाँद</td>
-              </tr>
-              <tr>
-                <td><code>U I O P [ ] \</code></td>
-                <td><code>u</code> = न, <code>i</code> = प, <code>o</code> = व, <code>p</code> = च, <code>[</code> = ख्, <code>]</code> = ,, <code>\</code> = .</td>
-                <td><code>U</code> = न्, <code>I</code> = प्, <code>O</code> = व्, <code>P</code> = च्, <code>{</code> = क्ष, <code>}</code> = द्व, <code>|</code> = द्य</td>
-                <td><code>[kkrk</code> = खाता, <code>fo|k</code> = विद्या</td>
-              </tr>
-              <tr>
-                <td rowspan="2"><strong>निचली पंक्ति (Bottom Row)</strong></td>
-                <td><code>Z X C V B</code></td>
-                <td><code>z</code> = ्र, <code>x</code> = ग, <code>c</code> = ब, <code>v</code> = अ, <code>b</code> = इ</td>
-                <td><code>Z</code> = र्, <code>X</code> = ग्, <code>C</code> = ब्, <code>V</code> = ट, <code>B</code> = ठ</td>
-                <td><code>vxzoky</code> = अग्रवाल, <code>dk;Z</code> = कार्य</td>
-              </tr>
-              <tr>
-                <td><code>N M , . /</code></td>
-                <td><code>n</code> = द, <code>m</code> = उ, <code>,</code> = ए, <code>.</code> = ण्, <code>/</code> = ध्</td>
-                <td><code>N</code> = छ, <code>M</code> = ड, <code>&lt;</code> = ढ, <code>&gt;</code> = झ, <code>?</code> = घ्</td>
-                <td><code>,d</code> = एक, <code>m/kkjh</code> = उधारी, <code>/k</code> = ध</td>
-              </tr>
-              <tr>
-                <td><strong>नंबर पंक्ति (Number Row)</strong></td>
-                <td><code>\` 1 2 3 4 5 6 7 8 9 0 - =</code></td>
-                <td><code>\`</code> = ़ (नुक्ता), <code>-</code> = ऋ, <code>=</code> = त्र, <code>1-0</code> = 1-0</td>
-                <td><code>~</code> = ्, <code>#</code> = रु, <code>%</code> = ः, <code>)</code> = द्ध, <code>+</code> = ऋ</td>
-                <td><code>t\`</code> = ज़, <code>#i;s</code> = रुपये, <code>=</code> = त्र</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Essential Alt Codes -->
-        <h3 class="kd-section-title">विशेष ऑल्ट कोड्स (Alt + Numpad Codes)</h3>
-        <div class="kd-alt-grid">
-          <div class="kd-alt-chip"><code>Alt + 0216</code> = <strong>क्र</strong></div>
-          <div class="kd-alt-chip"><code>Alt + 0225</code> = <strong>द्ध</strong></div>
-          <div class="kd-alt-chip"><code>Alt + 0226</code> = <strong>द्य</strong></div>
-          <div class="kd-alt-chip"><code>Alt + 0227</code> = <strong>त्त</strong></div>
-          <div class="kd-alt-chip"><code>Alt + 0224</code> = <strong>क्त</strong></div>
-          <div class="kd-alt-chip"><code>Alt + 0233</code> = <strong>ट्र</strong></div>
-          <div class="kd-alt-chip"><code>Alt + 0204</code> = <strong>ष्ट</strong></div>
-          <div class="kd-alt-chip"><code>Alt + 0165</code> = <strong>ञ</strong></div>
-          <div class="kd-alt-chip"><code>Alt + 0179</code> = <strong>ङ</strong></div>
-          <div class="kd-alt-chip"><code>Alt + 0035</code> = <strong>रु</strong></div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <div class="kd-footer-hint">
-          <kbd class="kd-kbd">Esc</kbd>
-          <span>दबाकर बंद करें</span>
-        </div>
-        <button type="button" class="kd-modal-done-btn kd-modal-close">समझ गया (Got it)</button>
-      </div>
     </div>
   </div>
 

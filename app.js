@@ -485,16 +485,6 @@ const GlobalLangManager = (() => {
     setLanguage(nextLang);
   }
 
-  function openKdGuideModal() {
-    const modal = document.getElementById('modal-kd-guide');
-    if (modal) modal.classList.add('open');
-  }
-
-  function closeKdGuideModal() {
-    const modal = document.getElementById('modal-kd-guide');
-    if (modal) modal.classList.remove('open');
-  }
-
   function init() {
     const saved = localStorage.getItem('agrawal_input_language') || 'en';
     applyLanguageToUI(saved, false);
@@ -502,7 +492,6 @@ const GlobalLangManager = (() => {
     // Wire navbar buttons
     const btnEn = document.getElementById('btn-lang-en');
     const btnHi = document.getElementById('btn-lang-hi');
-    const btnGuide = document.getElementById('btn-kd-guide');
 
     if (btnEn) {
       btnEn.addEventListener('click', (e) => {
@@ -518,32 +507,11 @@ const GlobalLangManager = (() => {
       });
     }
 
-    if (btnGuide) {
-      btnGuide.addEventListener('click', (e) => {
-        e.preventDefault();
-        openKdGuideModal();
-      });
-    }
-
-    // Modal close button and backdrop click
-    const modal = document.getElementById('modal-kd-guide');
-    if (modal) {
-      modal.querySelectorAll('.kd-modal-close, .modal-backdrop').forEach(el => {
-        el.addEventListener('click', closeKdGuideModal);
-      });
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeKdGuideModal();
-      });
-    }
-
     // Global keyboard shortcut: Ctrl+G or Cmd+G to toggle language
     window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && (e.key === 'g' || e.key === 'G')) {
         e.preventDefault();
         toggleLanguage();
-      }
-      if (e.key === 'Escape') {
-        closeKdGuideModal();
       }
     });
 
@@ -551,7 +519,7 @@ const GlobalLangManager = (() => {
     HindiIME.init();
   }
 
-  return { init, setLanguage, toggleLanguage, openKdGuideModal, closeKdGuideModal };
+  return { init, setLanguage, toggleLanguage };
 })();
 
 // ================= 1. INDIAN CURRENCY NUMBER TO WORDS =================
@@ -1118,6 +1086,10 @@ function applySettingsToUI() {
   const removeLogoBtn = document.getElementById('btn-remove-logo');
 
   if (s.header_logo_url) {
+    logoPreviewImg.onerror = () => {
+      logoPreviewBox.style.display = 'none';
+      removeLogoBtn.style.display = 'none';
+    };
     logoPreviewImg.src = s.header_logo_url;
     logoPreviewBox.style.display = 'block';
     removeLogoBtn.style.display = 'inline-block';
@@ -1133,6 +1105,10 @@ function applySettingsToUI() {
   const paperHeaderImg = document.getElementById('paper-header-img');
 
   if (s.header_logo_url) {
+    paperHeaderImg.onerror = () => {
+      paperImageHeader.style.display = 'none';
+      paperTextHeader.style.display = 'block';
+    };
     paperTextHeader.style.display = 'none';
     paperImageHeader.style.display = 'block';
     paperHeaderImg.src = s.header_logo_url;
@@ -1477,13 +1453,13 @@ function renderClients(filterQuery = '') {
 
     return `
       <tr>
-        <td><span class="code-badge">${c.keyword || '-'}</span></td>
-        <td><strong>${c.name}</strong></td>
-        <td>${c.contact_person || '-'}</td>
-        <td>${c.mobile || '-'}</td>
-        <td><small>${c.gstin || '-'}</small></td>
-        <td class="text-right ${balanceColor}">₹${stats.outstanding.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-        <td class="text-center">
+        <td data-label="Keyword"><span class="code-badge">${c.keyword || '-'}</span></td>
+        <td data-label="Client / Firm Name"><strong>${c.name}</strong></td>
+        <td data-label="Contact Person">${c.contact_person || '-'}</td>
+        <td data-label="Mobile">${c.mobile || '-'}</td>
+        <td data-label="GSTIN"><small>${c.gstin || '-'}</small></td>
+        <td data-label="Outstanding" class="text-right ${balanceColor}">₹${stats.outstanding.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        <td data-label="Actions" class="text-center">
           <div class="action-btns-wrap">
             <button class="btn btn-secondary btn-sm" onclick="openLedger('client', '${c.id}')" title="Open Dedicated Ledger">Ledger</button>
             <button class="btn btn-ghost btn-sm" onclick="openClientModal('${c.id}')" title="Edit Client">
@@ -1614,13 +1590,13 @@ function renderVendors(filterQuery = '') {
 
     return `
       <tr>
-        <td><span class="code-badge">${v.keyword || '-'}</span></td>
-        <td><strong>${v.name}</strong></td>
-        <td>${v.contact_person || '-'}</td>
-        <td>${v.mobile || '-'}</td>
-        <td><small>${v.gstin || '-'}</small></td>
-        <td class="text-right ${balanceColor}">₹${stats.outstanding.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-        <td class="text-center">
+        <td data-label="Keyword"><span class="code-badge">${v.keyword || '-'}</span></td>
+        <td data-label="Vendor / Supplier Name"><strong>${v.name}</strong></td>
+        <td data-label="Contact Person">${v.contact_person || '-'}</td>
+        <td data-label="Mobile">${v.mobile || '-'}</td>
+        <td data-label="GSTIN"><small>${v.gstin || '-'}</small></td>
+        <td data-label="Outstanding" class="text-right ${balanceColor}">₹${stats.outstanding.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        <td data-label="Actions" class="text-center">
           <div class="action-btns-wrap">
             <button class="btn btn-secondary btn-sm" onclick="openLedger('vendor', '${v.id}')" title="Open Dedicated Ledger">Ledger</button>
             <button class="btn btn-ghost btn-sm" onclick="openVendorModal('${v.id}')" title="Edit Vendor">
@@ -1770,9 +1746,25 @@ function calculatePartyBalance(type, partyId) {
   };
 }
 
+let currentLedgerStatementFilter = 'all';
+
+function setLedgerStatementFilter(filter) {
+  currentLedgerStatementFilter = filter || 'all';
+  document.querySelectorAll('#ledger-statement-filters .pill-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-filter') === currentLedgerStatementFilter);
+  });
+  if (currentLedgerEntity) {
+    renderLedgerStatement(currentLedgerEntity.type, currentLedgerEntity.id);
+  }
+}
+
 // Open Dedicated Ledger
 function openLedger(type, partyId) {
   currentLedgerEntity = { type, id: partyId };
+  currentLedgerStatementFilter = 'all';
+  document.querySelectorAll('#ledger-statement-filters .pill-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-filter') === 'all');
+  });
   const isClient = type === 'client';
   const party = (isClient ? appState.clients : appState.vendors).find(p => p.id === partyId);
   if (!party) return;
@@ -1910,28 +1902,56 @@ function renderLedgerStatement(type, partyId) {
   // Sort ascending by date for accurate running balance
   transactions.sort((a, b) => new Date(a.date) - new Date(b.date));
 
-  if (transactions.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding: 28px 0;">No statement records found for this party.</td></tr>`;
+  let runningBalance = 0;
+  const rowsWithBalance = transactions.map(t => {
+    runningBalance += (t.debit - t.credit);
+    return { ...t, runningBalance };
+  });
+
+  const visibleRows = rowsWithBalance.filter(t => {
+    if (currentLedgerStatementFilter === 'invoices') return t.isInvoice;
+    if (currentLedgerStatementFilter === 'payments') return !t.isInvoice;
+    return true;
+  });
+
+  if (visibleRows.length === 0) {
+    const emptyMsg = currentLedgerStatementFilter === 'invoices'
+      ? 'No invoices found for this party.'
+      : currentLedgerStatementFilter === 'payments'
+        ? 'No payment entries found for this party.'
+        : 'No statement records found for this party.';
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted" style="padding: 28px 0;">${emptyMsg}</td></tr>`;
     return;
   }
 
-  let runningBalance = 0;
-  tbody.innerHTML = transactions.map(t => {
-    runningBalance += (t.debit - t.credit);
-
+  tbody.innerHTML = visibleRows.map(t => {
     const debitStr = t.debit > 0 ? `₹${t.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-';
     const creditStr = t.credit > 0 ? `<span class="text-success">₹${t.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>` : '-';
-    const balanceColor = runningBalance > 0 ? 'text-accent font-bold' : 'text-success font-bold';
+    const balanceColor = t.runningBalance > 0 ? 'text-accent font-bold' : 'text-success font-bold';
+
+    const actionCell = (t.isInvoice && t.rawObj && t.rawObj.id)
+      ? `<td data-label="Actions" class="text-center no-print">
+          <div class="action-btns-wrap">
+            <button type="button" class="btn btn-ghost btn-sm" title="Open / Edit" aria-label="Open / Edit" onclick="openInvoiceBuilder('${type}', '${t.rawObj.id}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" title="Print" aria-label="Print" onclick="openInvoiceBuilder('${type}', '${t.rawObj.id}'); setTimeout(printInvoice, 300);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            </button>
+          </div>
+        </td>`
+      : `<td class="text-center no-print"></td>`;
 
     return `
       <tr>
-        <td>${t.date}</td>
-        <td><strong>${t.ref}</strong></td>
-        <td><span class="${t.typeClass}" style="margin:0; font-size:10px;">${t.typeLabel}</span></td>
-        <td class="text-right">${debitStr}</td>
-        <td class="text-right">${creditStr}</td>
-        <td class="text-right ${balanceColor}">₹${runningBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-        <td><small class="text-muted">${t.mode}</small></td>
+        <td data-label="Date">${t.date}</td>
+        <td data-label="Transaction Ref"><strong>${t.ref}</strong></td>
+        <td data-label="Type"><span class="${t.typeClass}" style="margin:0; font-size:10px;">${t.typeLabel}</span></td>
+        <td data-label="Charged (Debit)" class="text-right">${debitStr}</td>
+        <td data-label="Received (Credit)" class="text-right">${creditStr}</td>
+        <td data-label="Running Balance" class="text-right ${balanceColor}">₹${t.runningBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td data-label="Status / Mode"><small class="text-muted">${t.mode}</small></td>
+        ${actionCell}
       </tr>
     `;
   }).join('');
@@ -2328,6 +2348,7 @@ function openInvoiceBuilder(entityType = 'client', invoiceId = null) {
       document.getElementById('builder-party-name').value = inv.party_name || (partyObj ? `${partyObj.name}\n${partyObj.billing_address || ''}`.trim() : '');
       document.getElementById('builder-party-mobile').value = inv.party_mobile || (partyObj ? partyObj.mobile : '') || '';
       document.getElementById('builder-party-gst').value = inv.party_gstin || (partyObj ? partyObj.gstin : '') || '';
+      syncPartyTextareaSize();
 
       const searchInput = document.getElementById('builder-party-search');
       const searchWrap = document.getElementById('party-search-input-wrap');
@@ -2379,6 +2400,7 @@ function openInvoiceBuilder(entityType = 'client', invoiceId = null) {
     document.getElementById('builder-party-name').value = '';
     document.getElementById('builder-party-mobile').value = '';
     document.getElementById('builder-party-gst').value = '';
+    syncPartyTextareaSize();
     
     const searchInput = document.getElementById('builder-party-search');
     const searchWrap = document.getElementById('party-search-input-wrap');
@@ -2610,6 +2632,7 @@ function selectPartyForBuilder(partyId) {
   document.getElementById('builder-party-name').value = `${party.name}\n${party.billing_address || ''}`.trim();
   document.getElementById('builder-party-mobile').value = party.mobile || '';
   document.getElementById('builder-party-gst').value = party.gstin || '';
+  syncPartyTextareaSize();
   
   const searchInput = document.getElementById('builder-party-search');
   const searchWrap = document.getElementById('party-search-input-wrap');
@@ -2629,6 +2652,7 @@ function clearBuilderParty() {
   document.getElementById('builder-party-name').value = '';
   document.getElementById('builder-party-mobile').value = '';
   document.getElementById('builder-party-gst').value = '';
+  syncPartyTextareaSize();
   
   const searchInput = document.getElementById('builder-party-search');
   const searchWrap = document.getElementById('party-search-input-wrap');
@@ -2655,6 +2679,21 @@ function autoExpandTextarea(el) {
   if (!el) return;
   el.style.height = 'auto';
   el.style.height = Math.max(22, el.scrollHeight) + 'px';
+}
+
+/** Keep Party textarea 1 line high when short, expanding only when multiline/long address is present. */
+function syncPartyTextareaSize() {
+  const el = document.getElementById('builder-party-name');
+  if (!el) return;
+  const val = (el.value || '').trim();
+  const needsMultiLine = val.includes('\n') || val.length > 44;
+  el.rows = needsMultiLine ? 2 : 1;
+  if (needsMultiLine) {
+    el.style.height = 'auto';
+    el.style.height = Math.max(18, el.scrollHeight) + 'px';
+  } else {
+    el.style.height = '';
+  }
 }
 
 // Item Rows in Paper Invoice Table
@@ -2752,10 +2791,49 @@ function addInvoiceItemRow(data = {}, rowNum = null) {
   const HEADER_FIELD_IDS = ['builder-order-no', 'builder-order-date', 'builder-invoice-no', 'builder-invoice-date'];
   const COL_CLASSES = ['row-name', 'row-unit', 'row-qty', 'row-rate', 'row-gst-rate'];
 
-  /** Focus an invoice form field and ensure it stays comfortably scrolled into view. */
+  /** Place caret at the end of an input or textarea value (including type="number"). */
+  function moveCaretToEnd(el) {
+    if (!el || el.readOnly || el.disabled) return;
+    const tag = (el.tagName || '').toUpperCase();
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') return;
+
+    const val = el.value != null ? String(el.value) : '';
+    const len = val.length;
+    if (len === 0) return;
+
+    const inputType = tag === 'INPUT' ? (el.type || 'text').toLowerCase() : '';
+    if (tag === 'INPUT' && ['date', 'checkbox', 'radio', 'button', 'submit', 'file', 'hidden'].includes(inputType)) {
+      return;
+    }
+
+    if (tag === 'INPUT' && inputType === 'number') {
+      try {
+        // Browsers forbid setSelectionRange directly on type="number"; temporarily flip to text
+        el.type = 'text';
+        el.setSelectionRange(len, len);
+        el.type = 'number';
+      } catch (_) {
+        el.value = '';
+        el.value = val;
+      }
+      return;
+    }
+
+    try {
+      if (typeof el.setSelectionRange === 'function') {
+        el.setSelectionRange(len, len);
+      }
+      if ('scrollLeft' in el && 'scrollWidth' in el) {
+        el.scrollLeft = el.scrollWidth;
+      }
+    } catch (_) {}
+  }
+
+  /** Focus an invoice form field, move caret to value end, and keep it scrolled in view. */
   function focusBuilderField(targetEl) {
     if (!targetEl) return;
     targetEl.focus();
+    moveCaretToEnd(targetEl);
     if (typeof targetEl.scrollIntoView === 'function') {
       targetEl.scrollIntoView({ block: 'nearest' });
     }
@@ -2858,22 +2936,29 @@ function addInvoiceItemRow(data = {}, rowNum = null) {
       return;
     }
 
-    // 1. Navigation for Header Metadata fields (Order No, Order Date, Invoice No, Date)
+    // 1. Navigation for Header Metadata 2x2 Grid ([order-no | order-date] / [invoice-no | invoice-date])
     const headerIdx = HEADER_FIELD_IDS.indexOf(el.id);
     if (headerIdx !== -1) {
       if (key === 'ArrowDown') {
         e.preventDefault();
-        if (headerIdx < HEADER_FIELD_IDS.length - 1) {
-          focusBuilderField(document.getElementById(HEADER_FIELD_IDS[headerIdx + 1]));
+        if (headerIdx < 2) {
+          // Row 1 (order-no / order-date) -> Row 2 (invoice-no / invoice-date)
+          focusBuilderField(document.getElementById(HEADER_FIELD_IDS[headerIdx + 2]));
         } else {
-          // Down from builder-invoice-date goes into first row Item Name
+          // Row 2 -> Row 1 Item Name
           const tbody = document.getElementById('builder-items-tbody');
           focusBuilderField(tbody && tbody.querySelector('.item-row .row-name'));
         }
       } else if (key === 'ArrowUp') {
         e.preventDefault();
-        if (headerIdx > 0) {
-          focusBuilderField(document.getElementById(HEADER_FIELD_IDS[headerIdx - 1]));
+        if (headerIdx >= 2) {
+          focusBuilderField(document.getElementById(HEADER_FIELD_IDS[headerIdx - 2]));
+        }
+      } else if (key === 'ArrowRight' && (headerIdx === 0 || headerIdx === 2)) {
+        const atEnd = typeof el.selectionStart !== 'number' || el.selectionStart >= (el.value || '').length;
+        if (atEnd) {
+          e.preventDefault();
+          focusBuilderField(document.getElementById(HEADER_FIELD_IDS[headerIdx + 1]));
         }
       }
       return;
@@ -3351,32 +3436,38 @@ function buildPrintMetaCardHtml(data) {
           <span class="meta-field-label">Party :</span>
           <span class="print-meta-val">${escapePrintHtml(data.partyName)}</span>
         </div>
-        <div class="meta-field-row">
-          <span class="meta-field-label">Mobile No. :</span>
-          <span class="print-meta-val">${escapePrintHtml(data.partyMobile)}</span>
-        </div>
-        <div class="meta-field-row">
-          <span class="meta-field-label">GST :</span>
-          <span class="print-meta-val">${escapePrintHtml(data.partyGst)}</span>
+        <div class="meta-field-row meta-field-row--paired">
+          <div class="meta-pair-item meta-pair-mobile">
+            <span class="meta-field-label">Mobile No. :</span>
+            <span class="print-meta-val">${escapePrintHtml(data.partyMobile)}</span>
+          </div>
+          <div class="meta-pair-item meta-pair-gst">
+            <span class="meta-field-label meta-field-label--compact">GST :</span>
+            <span class="print-meta-val">${escapePrintHtml(data.partyGst)}</span>
+          </div>
         </div>
       </div>
       <div class="meta-spine-divider"></div>
       <div class="meta-side bill-side">
-        <div class="meta-field-row">
-          <span class="meta-field-label">Order No. :</span>
-          <span class="print-meta-val">${escapePrintHtml(data.orderNo)}</span>
+        <div class="meta-field-row meta-field-row--paired">
+          <div class="meta-pair-item meta-pair-docno">
+            <span class="meta-field-label">Order No. :</span>
+            <span class="print-meta-val">${escapePrintHtml(data.orderNo)}</span>
+          </div>
+          <div class="meta-pair-item meta-pair-date">
+            <span class="meta-field-label meta-field-label--compact">Date :</span>
+            <span class="print-meta-val">${escapePrintHtml(data.orderDate)}</span>
+          </div>
         </div>
-        <div class="meta-field-row">
-          <span class="meta-field-label">Date :</span>
-          <span class="print-meta-val">${escapePrintHtml(data.orderDate)}</span>
-        </div>
-        <div class="meta-field-row">
-          <span class="meta-field-label">Invoice No. :</span>
-          <span class="print-meta-val bold-text">${escapePrintHtml(data.invoiceNo)}</span>
-        </div>
-        <div class="meta-field-row">
-          <span class="meta-field-label">Date :</span>
-          <span class="print-meta-val bold-text">${escapePrintHtml(data.invoiceDate)}</span>
+        <div class="meta-field-row meta-field-row--paired">
+          <div class="meta-pair-item meta-pair-docno">
+            <span class="meta-field-label">Invoice No. :</span>
+            <span class="print-meta-val bold-text">${escapePrintHtml(data.invoiceNo)}</span>
+          </div>
+          <div class="meta-pair-item meta-pair-date">
+            <span class="meta-field-label meta-field-label--compact">Date :</span>
+            <span class="print-meta-val bold-text">${escapePrintHtml(data.invoiceDate)}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -3473,6 +3564,52 @@ function buildPrintFinalTotalTfootHtml(data) {
   `;
 }
 
+function buildPrintFillerRowHtml(heightPx) {
+  const h = Math.floor(heightPx || 0);
+  if (h < 6) return '';
+  return `
+    <tr class="print-filler-row" aria-hidden="true" style="height:${h}px;">
+      <td class="col-sr" style="height:${h}px;"></td>
+      <td class="col-item-name" style="height:${h}px;"></td>
+      <td class="col-unit" style="height:${h}px;"></td>
+      <td class="col-qty" style="height:${h}px;"></td>
+      <td class="col-rate" style="height:${h}px;"></td>
+      <td class="col-amount" style="height:${h}px;"></td>
+      <td class="col-cgst" style="height:${h}px;"></td>
+      <td class="col-sgst" style="height:${h}px;"></td>
+      <td class="col-total" style="height:${h}px;"></td>
+    </tr>
+  `;
+}
+
+function injectSinglePagePrintFillerRow(heightPx) {
+  const tbody = document.getElementById('builder-items-tbody');
+  if (!tbody) return;
+  tbody.querySelectorAll('.print-filler-row').forEach(el => el.remove());
+
+  const h = Math.floor(heightPx || 0);
+  if (h < 6) return;
+
+  const tr = document.createElement('tr');
+  tr.className = 'print-filler-row';
+  tr.setAttribute('aria-hidden', 'true');
+  tr.style.height = h + 'px';
+  tr.innerHTML = `
+    <td class="col-sr" style="height:${h}px;"></td>
+    <td class="col-item-name" style="height:${h}px;"></td>
+    <td class="col-unit" style="height:${h}px;"></td>
+    <td class="col-qty" style="height:${h}px;"></td>
+    <td class="col-rate" style="height:${h}px;"></td>
+    <td class="col-amount" style="height:${h}px;"></td>
+    <td class="no-print col-gst-rate" style="height:${h}px;"></td>
+    <td class="col-cgst" style="height:${h}px;"></td>
+    <td class="col-sgst" style="height:${h}px;"></td>
+    <td class="col-total" style="height:${h}px;"></td>
+    <td class="no-print act-col col-actions" style="height:${h}px;"></td>
+  `;
+  tbody.appendChild(tr);
+}
+
 function buildPrintFooterGridHtml(data) {
   return `
     <div class="invoice-footer-grid">
@@ -3527,8 +3664,8 @@ function measureOuterHeightPx(el) {
 }
 
 /**
- * Pure pagination slicer: returns { isMultiPage: false, pages: [] } if invoice fits on 1 sheet,
- * or { isMultiPage: true, pages: [{ startIdx, endIdx, isFirst, isLast }, ...] }.
+ * Pure pagination slicer: returns { isMultiPage: false, singleFillerPx, pages: [] } if invoice fits on 1 sheet,
+ * or { isMultiPage: true, singleFillerPx: 0, pages: [{ startIdx, endIdx, isFirst, isLast, fillerPx }, ...] }.
  */
 function paginateInvoiceRows(metrics) {
   const {
@@ -3536,6 +3673,7 @@ function paginateInvoiceRows(metrics) {
     firstPadVPx,
     contPadVPx,
     safetyBufferPx,
+    fillerSafetyPx,
     headerH,
     metaH,
     contHeaderH,
@@ -3550,17 +3688,25 @@ function paginateInvoiceRows(metrics) {
 
   const totalRows = rowHeights.length;
   const totalRowsH = rowHeights.reduce((a, b) => a + b, 0);
+  const expandPadPx = typeof fillerSafetyPx === 'number' ? fillerSafetyPx : Math.min(safetyBufferPx, safetyBufferPx * 0.4);
 
-  // Check if everything fits comfortably within 1 single A4 page (keeps single-page print 100% untouched)
+  // Check if everything fits comfortably within 1 single A4 page
   const singlePageBudget = sheetHeightPx - firstPadVPx - safetyBufferPx;
   const singlePageContentH = headerH + metaH + theadH + totalRowsH + totalRowH + footerGridH;
   if (singlePageContentH <= singlePageBudget || totalRows === 0) {
-    return { isMultiPage: false, pages: [] };
+    const singleExpandBudget = sheetHeightPx - firstPadVPx - expandPadPx;
+    const singleFillerPx = Math.max(0, Math.floor(singleExpandBudget - singlePageContentH));
+    return { isMultiPage: false, singleFillerPx, pages: [] };
   }
 
   const page1MidBudget = Math.max(40, sheetHeightPx - firstPadVPx - safetyBufferPx - pageNumH - headerH - metaH - theadH - cfRowH);
   const contMidBudget = Math.max(40, sheetHeightPx - contPadVPx - safetyBufferPx - pageNumH - contHeaderH - theadH - bfRowH - cfRowH);
   const contLastBudget = Math.max(40, sheetHeightPx - contPadVPx - safetyBufferPx - pageNumH - contHeaderH - theadH - bfRowH - totalRowH - footerGridH);
+
+  // Tighter expansion budgets so Total / C/F row sits directly above footer / page-number bar
+  const page1MidExpand = Math.max(40, sheetHeightPx - firstPadVPx - expandPadPx - pageNumH - headerH - metaH - theadH - cfRowH);
+  const contMidExpand = Math.max(40, sheetHeightPx - contPadVPx - expandPadPx - pageNumH - contHeaderH - theadH - bfRowH - cfRowH);
+  const contLastExpand = Math.max(40, sheetHeightPx - contPadVPx - expandPadPx - pageNumH - contHeaderH - theadH - bfRowH - totalRowH - footerGridH);
 
   const pages = [];
 
@@ -3576,8 +3722,15 @@ function paginateInvoiceRows(metrics) {
   // Reserve at least 1 row for Page 2 when footer overflow forced multi-page split
   if (cursor >= totalRows && totalRows > 1) {
     cursor = totalRows - 1;
+    used -= rowHeights[cursor];
   }
-  pages.push({ startIdx: 0, endIdx: cursor, isFirst: true, isLast: false });
+  pages.push({
+    startIdx: 0,
+    endIdx: cursor,
+    isFirst: true,
+    isLast: false,
+    fillerPx: Math.max(0, Math.floor(page1MidExpand - used))
+  });
 
   // Pack Page 2..N
   while (cursor < totalRows) {
@@ -3585,7 +3738,13 @@ function paginateInvoiceRows(metrics) {
     for (let i = cursor; i < totalRows; i++) remainingH += rowHeights[i];
 
     if (remainingH <= contLastBudget) {
-      pages.push({ startIdx: cursor, endIdx: totalRows, isFirst: false, isLast: true });
+      pages.push({
+        startIdx: cursor,
+        endIdx: totalRows,
+        isFirst: false,
+        isLast: true,
+        fillerPx: Math.max(0, Math.floor(contLastExpand - remainingH))
+      });
       cursor = totalRows;
       break;
     }
@@ -3603,15 +3762,23 @@ function paginateInvoiceRows(metrics) {
     // Keep at least 1 item row for the last page so the final Total + Footer block is never orphaned
     if (cursor + count >= totalRows && count > 1) {
       count--;
+      pageUsed -= rowHeights[cursor + count];
     }
 
     const nextCursor = cursor + count;
     const isNowEmptyTail = nextCursor >= totalRows;
-    pages.push({ startIdx: cursor, endIdx: nextCursor, isFirst: false, isLast: isNowEmptyTail });
+    const expandBudget = isNowEmptyTail ? contLastExpand : contMidExpand;
+    pages.push({
+      startIdx: cursor,
+      endIdx: nextCursor,
+      isFirst: false,
+      isLast: isNowEmptyTail,
+      fillerPx: Math.max(0, Math.floor(expandBudget - pageUsed))
+    });
     cursor = nextCursor;
   }
 
-  return { isMultiPage: pages.length > 1, pages };
+  return { isMultiPage: pages.length > 1, singleFillerPx: 0, pages };
 }
 
 /** Measure at exact 210mm A4 print geometry and render discrete sheets only if >1 page. */
@@ -3631,6 +3798,7 @@ function prepareMultiPagePrintIfNeeded() {
     <div id="m-probe-pad-first" style="height:10mm;width:10px;"></div>
     <div id="m-probe-pad-cont" style="height:16mm;width:10px;"></div>
     <div id="m-probe-safety" style="height:5mm;width:10px;"></div>
+    <div id="m-probe-expand-safety" style="height:2mm;width:10px;"></div>
     <div class="print-page-sheet print-page-sheet--first">
       <div id="m-header">${buildPrintFrontHeaderHtml(data)}</div>
       <div id="m-meta">${buildPrintMetaCardHtml(data)}</div>
@@ -3660,6 +3828,7 @@ function prepareMultiPagePrintIfNeeded() {
     const firstPadVPx = sandbox.querySelector('#m-probe-pad-first').getBoundingClientRect().height;
     const contPadVPx = sandbox.querySelector('#m-probe-pad-cont').getBoundingClientRect().height;
     const safetyBufferPx = sandbox.querySelector('#m-probe-safety').getBoundingClientRect().height;
+    const fillerSafetyPx = sandbox.querySelector('#m-probe-expand-safety').getBoundingClientRect().height;
 
     const headerEl = sandbox.querySelector('#m-header > *');
     const metaEl = sandbox.querySelector('#m-meta > *');
@@ -3677,6 +3846,7 @@ function prepareMultiPagePrintIfNeeded() {
       firstPadVPx,
       contPadVPx,
       safetyBufferPx,
+      fillerSafetyPx,
       headerH: measureOuterHeightPx(headerEl),
       metaH: measureOuterHeightPx(metaEl),
       contHeaderH: measureOuterHeightPx(contHeaderEl),
@@ -3693,8 +3863,12 @@ function prepareMultiPagePrintIfNeeded() {
     if (!plan.isMultiPage) {
       document.body.classList.remove('multipage-print-active');
       container.innerHTML = '';
+      injectSinglePagePrintFillerRow(plan.singleFillerPx);
       return;
     }
+
+    // Clear any single-page filler row when multi-page mode handles printing
+    injectSinglePagePrintFillerRow(0);
 
     // Compute running cumulative totals across pages so C/F on page k === B/F on page k+1
     const totalPages = plan.pages.length;
@@ -3723,6 +3897,7 @@ function prepareMultiPagePrintIfNeeded() {
         : buildPrintContinuationHeaderHtml(data);
 
       const bfHtml = pg.isFirst ? '' : buildPrintCarryRowHtml('bf', bfTotals);
+      const fillerHtml = buildPrintFillerRowHtml(pg.fillerPx);
       const tfootHtml = pg.isLast
         ? buildPrintFinalTotalTfootHtml(data)
         : `<tfoot>${buildPrintCarryRowHtml('cf', cfTotals)}</tfoot>`;
@@ -3736,6 +3911,7 @@ function prepareMultiPagePrintIfNeeded() {
             <tbody>
               ${bfHtml}
               ${pageItems.map(buildPrintItemRowHtml).join('')}
+              ${fillerHtml}
             </tbody>
             ${tfootHtml}
           </table>
@@ -3787,6 +3963,13 @@ function prepareInvoiceForPrint() {
     }
   });
 
+  // Mark empty date inputs so print suppresses mm/dd/yyyy watermark without hiding JS-set dates
+  const dateInputs = document.querySelectorAll('#printable-invoice-paper input[type="date"]');
+  dateInputs.forEach(d => {
+    d.classList.toggle('date-empty', !d.value);
+  });
+
+  syncPartyTextareaSize();
   prepareMultiPagePrintIfNeeded();
 }
 
@@ -3798,6 +3981,7 @@ function restoreInvoiceAfterPrint() {
   if (printPagesContainer) {
     printPagesContainer.innerHTML = '';
   }
+  injectSinglePagePrintFillerRow(0);
   document.querySelectorAll('.print-measure-sandbox').forEach(el => el.remove());
 
   if (originalDocumentTitle) {
@@ -3825,6 +4009,11 @@ function restoreInvoiceAfterPrint() {
       autoExpandTextarea(desc);
     }
   });
+  // Restore date inputs cleanly for on-screen editing
+  const dateInputs = document.querySelectorAll('#printable-invoice-paper input[type="date"]');
+  dateInputs.forEach(d => d.classList.remove('date-empty'));
+
+  syncPartyTextareaSize();
 }
 
 function printInvoice() {
@@ -3882,14 +4071,14 @@ function renderClientInvoices() {
 
     return `
       <tr>
-        <td><strong>#${inv.invoice_no}</strong></td>
-        <td>${inv.invoice_date}</td>
-        <td><small>${inv.order_no || '-'}</small></td>
-        <td><strong>${inv.party_name.split('\n')[0]}</strong></td>
-        <td class="text-right">₹${taxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-        <td class="text-right font-bold">₹${grand.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-        <td class="text-center"><span class="status-tag ${statusClass}">${statusClass.replace('_', ' ')}</span></td>
-        <td class="text-center">
+        <td data-label="Invoice No"><strong>#${inv.invoice_no}</strong></td>
+        <td data-label="Date">${inv.invoice_date}</td>
+        <td data-label="Order No"><small>${inv.order_no || '-'}</small></td>
+        <td data-label="Client / Party Name"><strong>${inv.party_name.split('\n')[0]}</strong></td>
+        <td data-label="Taxable" class="text-right">₹${taxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td data-label="Grand Total" class="text-right font-bold">₹${grand.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td data-label="Status" class="text-center"><span class="status-tag ${statusClass}">${statusClass.replace('_', ' ')}</span></td>
+        <td data-label="Actions" class="text-center">
           <div class="action-btns-wrap">
             <button class="btn btn-ghost btn-sm" onclick="openInvoiceBuilder('client', '${inv.id}')" title="Edit Invoice">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -3956,14 +4145,14 @@ function renderVendorInvoices() {
 
     return `
       <tr>
-        <td><strong>#${inv.invoice_no}</strong></td>
-        <td>${inv.invoice_date}</td>
-        <td><small>${inv.order_no || '-'}</small></td>
-        <td><strong>${inv.party_name.split('\n')[0]}</strong></td>
-        <td class="text-right">₹${taxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-        <td class="text-right font-bold">₹${grand.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-        <td class="text-center"><span class="status-tag ${statusClass}">${statusClass.replace('_', ' ')}</span></td>
-        <td class="text-center">
+        <td data-label="Invoice No"><strong>#${inv.invoice_no}</strong></td>
+        <td data-label="Date">${inv.invoice_date}</td>
+        <td data-label="Order No"><small>${inv.order_no || '-'}</small></td>
+        <td data-label="Vendor / Supplier Name"><strong>${inv.party_name.split('\n')[0]}</strong></td>
+        <td data-label="Taxable" class="text-right">₹${taxable.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td data-label="Grand Total" class="text-right font-bold">₹${grand.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+        <td data-label="Status" class="text-center"><span class="status-tag ${statusClass}">${statusClass.replace('_', ' ')}</span></td>
+        <td data-label="Actions" class="text-center">
           <div class="action-btns-wrap">
             <button class="btn btn-ghost btn-sm" onclick="openInvoiceBuilder('vendor', '${inv.id}')" title="Edit Invoice">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -4282,12 +4471,24 @@ function renderRevenueTrendChart(clientInvoices, vendorInvoices) {
       },
       scales: {
         x: {
-          grid: { display: false }
+          grid: { display: false },
+          ticks: {
+            maxRotation: 0,
+            autoSkip: true
+          }
         },
         y: {
           grid: { color: '#ececee' },
           ticks: {
-            callback: (val) => '₹' + Number(val).toLocaleString('en-IN')
+            callback: (val) => {
+              const num = Number(val);
+              if (window.innerWidth < 640 && Math.abs(num) >= 1000) {
+                return Math.abs(num) >= 100000
+                  ? '₹' + (num / 100000).toFixed(1).replace(/\.0$/, '') + 'L'
+                  : '₹' + (num / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+              }
+              return '₹' + num.toLocaleString('en-IN');
+            }
           }
         }
       },
@@ -4444,11 +4645,25 @@ function renderCashFlowVelocityChart(clientPayments, vendorPayments) {
         intersect: false
       },
       scales: {
-        x: { grid: { display: false } },
+        x: {
+          grid: { display: false },
+          ticks: {
+            maxRotation: 0,
+            autoSkip: true
+          }
+        },
         y: {
           grid: { color: '#ececee' },
           ticks: {
-            callback: (val) => '₹' + Number(val).toLocaleString('en-IN')
+            callback: (val) => {
+              const num = Number(val);
+              if (window.innerWidth < 640 && Math.abs(num) >= 1000) {
+                return Math.abs(num) >= 100000
+                  ? '₹' + (num / 100000).toFixed(1).replace(/\.0$/, '') + 'L'
+                  : '₹' + (num / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+              }
+              return '₹' + num.toLocaleString('en-IN');
+            }
           }
         }
       },
