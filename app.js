@@ -1938,6 +1938,9 @@ function renderLedgerStatement(type, partyId) {
             <button type="button" class="btn btn-ghost btn-sm" title="Print" aria-label="Print" onclick="openInvoiceBuilder('${type}', '${t.rawObj.id}'); setTimeout(printInvoice, 300);">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
             </button>
+            <button type="button" class="btn btn-ghost btn-sm text-danger" title="Delete Invoice" aria-label="Delete Invoice" onclick="deleteInvoice('${type}', '${t.rawObj.id}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
           </div>
         </td>`
       : `<td class="text-center no-print"></td>`;
@@ -4089,6 +4092,9 @@ function renderClientInvoices() {
             <button class="btn btn-ghost btn-sm" onclick="openInvoiceBuilder('client', '${inv.id}'); setTimeout(printInvoice, 300);" title="Print Invoice">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
             </button>
+            <button class="btn btn-ghost btn-sm text-danger" onclick="deleteInvoice('client', '${inv.id}')" title="Delete Invoice" aria-label="Delete Invoice">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
           </div>
         </td>
       </tr>
@@ -4163,6 +4169,9 @@ function renderVendorInvoices() {
             <button class="btn btn-ghost btn-sm" onclick="openInvoiceBuilder('vendor', '${inv.id}'); setTimeout(printInvoice, 300);" title="Print Invoice">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
             </button>
+            <button class="btn btn-ghost btn-sm text-danger" onclick="deleteInvoice('vendor', '${inv.id}')" title="Delete Invoice" aria-label="Delete Invoice">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
           </div>
         </td>
       </tr>
@@ -4172,6 +4181,43 @@ function renderVendorInvoices() {
 
 function filterVendorInvoices() {
   renderVendorInvoices();
+}
+
+async function deleteInvoice(type, id) {
+  const isClient = type === 'client';
+  const list = isClient ? appState.clientInvoices : appState.vendorInvoices;
+  const inv = list.find(x => String(x.id) === String(id));
+  if (!inv) return;
+
+  const label = isClient ? 'client' : 'vendor';
+  if (!confirm(`Are you sure you want to delete ${label} invoice #${inv.invoice_no}? This action cannot be undone.`)) return;
+
+  if (isClient) {
+    appState.clientInvoices = appState.clientInvoices.filter(x => String(x.id) !== String(id));
+    localStorage.setItem(KEYS.CLIENT_INVOICES, JSON.stringify(appState.clientInvoices));
+    renderClientInvoices();
+    renderClients();
+  } else {
+    appState.vendorInvoices = appState.vendorInvoices.filter(x => String(x.id) !== String(id));
+    localStorage.setItem(KEYS.VENDOR_INVOICES, JSON.stringify(appState.vendorInvoices));
+    renderVendorInvoices();
+    renderVendors();
+  }
+
+  updateMainDashboard();
+
+  const ledgerView = document.getElementById('view-ledger');
+  if (ledgerView && ledgerView.classList.contains('active') && currentLedgerEntity) {
+    openLedger(currentLedgerEntity.type, currentLedgerEntity.id);
+  }
+
+  showToast(`Invoice #${inv.invoice_no} deleted.`, 'info');
+
+  if (supabaseClient) {
+    try {
+      await supabaseClient.from(isClient ? 'client_invoices' : 'vendor_invoices').delete().eq('id', id);
+    } catch (e) {}
+  }
 }
 
 function setVendorInvoiceFilter(status) {

@@ -3135,7 +3135,7 @@ textarea.paper-input {
   }
 
   .meta-side {
-    padding: 2px 8px !important;
+    padding: 4px 8px !important;
     gap: 2px !important;
   }
 
@@ -3166,9 +3166,12 @@ textarea.paper-input {
   }
 
   #builder-party-name {
-    line-height: 1.2 !important;
-    min-height: 15px !important;
+    line-height: 1.45 !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    min-height: 18px !important;
     height: auto !important;
+    overflow: visible !important;
   }
 
   .invoice-meta-card input[type="date"] {
@@ -3570,7 +3573,8 @@ textarea.paper-input {
   flex: 1;
   min-width: 0;
   font-size: 13px;
-  line-height: 1.2;
+  line-height: 1.45;
+  padding: 1px 0;
   color: #000000;
   white-space: pre-wrap;
   word-break: break-word;
